@@ -61,6 +61,11 @@ class EvaluationType extends AbstractType
                     return $er->findByProfessor($prof);
                 },
             ])
+            ->add('displayDate', DateTimeType::class, [
+                'widget' => 'single_text',
+                'required' => false,
+                'label' => 'Date d\'affichage des notes',
+            ])
         ;
     }
 

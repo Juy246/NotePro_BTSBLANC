@@ -40,6 +40,9 @@ class Evaluation
     #[ORM\OneToMany(mappedBy: 'evaluation', targetEntity: Grade::class, orphanRemoval: true)]
     private Collection $grades;
 
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeInterface $displayDate = null;
+
     public function __construct()
     {
         $this->grades = new ArrayCollection();
@@ -160,5 +163,16 @@ class Evaluation
             }
         }
         return null;
+    }
+
+    public function getDisplayDate(): ?\DateTimeInterface
+    {
+        return $this->displayDate;
+    }
+
+    public function setDisplayDate(?\DateTimeInterface $displayDate): static
+    {
+        $this->displayDate = $displayDate;
+        return $this;
     }
 }
