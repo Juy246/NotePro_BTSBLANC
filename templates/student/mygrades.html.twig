@@ -5,23 +5,30 @@
 {% block body %}
     <h1>Notes de {{ app.user.name }}</h1>
 
-    <table class="table">
-        <thead>
-        <tr>
-            <th scope="col">Evaluation</th>
-            <th scope="col">Note</th>
-            <th scope="col">Barème</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% for gr in student.grades %}
-        <tr>
-            <td>{{ gr.evaluation.label }}</td>
-            <td>{{ gr.grade }}</td>
-            <td>{{ gr.evaluation.bareme }}</td>
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    {% for subjectName, data in groups %}
+        <div class="subject-section">
+            <h2>{{ subjectName }}</h2>
+            <p><strong>Moyenne : </strong>{{ data.average|round(2) }}/20</p>
+
+            <table class="table">
+                <thead>
+                <tr>
+                    <th scope="col">Evaluation</th>
+                    <th scope="col">Note</th>
+                    <th scope="col">Barème</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for grade in data.grades %}
+                    <tr>
+                        <td>{{ grade.evaluation.label }}</td>
+                        <td>{{ grade.grade }}</td>
+                        <td>{{ grade.evaluation.bareme }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endfor %}
 
 {% endblock %}

@@ -74,4 +74,34 @@ class Student extends User
         }
         return null;
     }
+
+    /**
+     * Récupère la moyenne pour une matière spécifique
+     * Formule pondérée : (note/barème) * 20 (coefficient fixe)
+     *
+     * @param \App\Entity\Subject $subject
+     * @return float La moyenne pondérée pour cette matière
+     */
+    public function getAverageBySubject(\App\Entity\Subject $subject): float
+    {
+        $sum = 0;
+        $count = 0;
+        $coefficient = 20; // Coefficient fixe
+
+        foreach ($this->grades as $grade) {
+            $evaluation = $grade->getEvaluation();
+            $gradeSubject = $evaluation->getSubject();
+
+            if ($gradeSubject === $subject) {
+                $barème = $evaluation->getBareme();
+                // Formule : (note / barème) * coefficient
+                $ponderedGrade = ($grade->getGrade() / $barème) * $coefficient;
+                $sum += $ponderedGrade;
+                $count++;
+            }
+        }
+
+        return $count > 0 ? $sum / $count : 0.0;
+
+    }
 }

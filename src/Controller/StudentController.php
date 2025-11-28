@@ -16,6 +16,7 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/etudiant')]
 class StudentController extends AbstractController
 {
+
     #[Route('/', name: 'app_student_index', methods: ['GET'])]
     public function index(StudentRepository $studentRepository): Response
     {
@@ -103,13 +104,15 @@ class StudentController extends AbstractController
     }
 
     #[Route('/{id}/notes', name: 'app_student_notes', methods: ['GET', 'POST'])]
-    public function notes(Student $student, EntityManagerInterface $entityManager): Response
+    public function notes(Student $student, StudentRepository $studentRepository): Response
     {
+        $groups = $studentRepository->findGradesBySubject($student);
 
         return $this->render('student/mygrades.html.twig', [
             'student' => $student,
-            'grades' => $student->getGrades()
-
+            'groups' => $groups,
         ]);
     }
+
+
 }

@@ -45,4 +45,60 @@ class StudentRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+    /**
+     * Récupère les notes de l'étudiant groupées par matière avec moyennes
+     * Filtre les évaluations visibles par date d'affichage
+     */
+    /**
+     * Récupère les notes de l'étudiant groupées par matière avec moyennes
+     * Filtre les évaluations visibles par date d'affichage
+     */
+    public function findGradesBySubject(Student $student): array
+    {
+        $grades = $this->createQueryBuilder('s')
+            ->leftJoin('s.grades', 'g')
+            ->addSelect('g')
+            ->leftJoin('g.evaluation', 'e')
+            ->addSelect('e')
+            ->leftJoin('e.subject', 'sub')
+            ->addSelect('sub')
+            ->where('s.id = :id')
+            ->andWhere('e.displayDate IS NULL OR e.displayDate <= :today')
+            ->setParameter('id', $student->getId())
+            ->setParameter('today', new \DateTime())
+            ->orderBy('sub.label', 'ASC')
+            ->addOrderBy('e.date', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        $groups = [];
+        $subjects = [];
+
+        if (!empty($grades) && $grades[0]->getGrades()) {
+            foreach ($grades[0]->getGrades() as $grade) {
+                $subject = $grade->getEvaluation()->getSubject();
+                $subjectId = $subject->getId();
+
+                if (!isset($groups[$subjectId])) {
+                    $groups[$subjectId] = [
+                        'name' => $subject->getLabel(),
+                        'grades' => [],
+                        'subject' => $subject,
+                        'average' => 0
+                    ];
+                    $subjects[$subjectId] = $subject;
+                }
+                $groups[$subjectId]['grades'][] = $grade;
+            }
+
+            // Calculer les moyennes par matière
+            foreach ($groups as $subjectId => $group) {
+                $groups[$subjectId]['average'] = $student->getAverageBySubject($group['subject']);
+            }
+        }
+
+        return $groups;
+    }
+
+
 }

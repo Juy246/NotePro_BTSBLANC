@@ -15,6 +15,7 @@ class StudentTest extends TestCase
         $subject = $this->createMock(\App\Entity\Subject::class);
         $otherSubject = $this->createMock(\App\Entity\Subject::class);
 
+
         $evaluation1 = $this->createMock(\App\Entity\Evaluation::class);
         $evaluation1->method('getSubject')->willReturn($subject);
         $evaluation1->method('getBareme')->willReturn(20);
